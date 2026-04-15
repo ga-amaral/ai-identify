@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product ID - AI Product Identification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo">📷</div>
+    <h1>Product<span>ID</span></h1>
+  </div>
+  <div class="header-right">
+    <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode">
+      <span id="themeIcon">🌙</span>
+      <span id="themeText">Dark</span>
+    </button>
+  </div>
+</header>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- MAIN -->
+<main class="main-container">
+  <!-- LEFT PANEL: Camera -->
+  <div class="panel">
+    <div class="panel-header">
+      <h2>📸 Camera</h2>
+    </div>
+    <div class="panel-body">
+      <!-- Settings -->
+      <div class="settings-grid">
+        <div class="setting-group">
+          <label class="setting-label">Provider</label>
+          <select class="input-field" id="provider">
+            <option value="openai">OpenAI (GPT-4o)</option>
+            <option value="openrouter">OpenRouter</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">Language</label>
+          <select class="input-field" id="language">
+            <option value="pt">Português</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <label class="setting-label">Detail Level</label>
+          <select class="input-field" id="detailLevel">
+            <option value="basic">Basic</option>
+            <option value="detailed" selected>Detailed</option>
+            <option value="expert">Expert</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Camera View -->
+      <div class="camera-container" id="cameraContainer">
+        <video id="videoFeed" autoplay playsinline></video>
+        <div class="camera-placeholder" id="cameraPlaceholder">
+          <div class="icon">📷</div>
+          <p id="placeholderText">Click "Start Camera" to begin</p>
+        </div>
+        <div class="scanner-overlay" id="scannerOverlay">
+          <div class="scanner-line"></div>
+          <div class="scanner-corners"><span></span></div>
+        </div>
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="spinner"></div>
+          <div class="loading-text" id="loadingText">Analyzing product...</div>
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="btn-group" style="margin-top: 16px;">
+        <button class="btn btn-secondary" id="btnToggleCamera">
+          <span id="cameraBtnIcon">▶</span>
+          <span id="cameraBtnText">Start Camera</span>
+        </button>
+        <button class="btn btn-primary" id="btnIdentify" disabled>
+          🔍 <span id="identifyBtnText">Identify Product</span>
+        </button>
+      </div>
+
+      <!-- Auto-scan -->
+      <div class="auto-scan-controls">
+        <label class="toggle-switch">
+          <input type="checkbox" id="autoScanToggle">
+          <span class="toggle-slider"></span>
+        </label>
+        <span style="font-size: 13px; color: var(--text-secondary);" id="autoScanLabel">Auto-scan</span>
+        <div class="interval-slider">
+          <input type="range" id="intervalSlider" min="3" max="30" value="5">
+          <span class="interval-value" id="intervalValue">5s</span>
+        </div>
+      </div>
+
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText" style="font-size: 13px;">Ready</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL: Results + History -->
+  <div class="panel">
+    <div class="panel-header">
+      <h2>🏷️ Results</h2>
+    </div>
+    <div class="panel-body">
+      <!-- Result Content -->
+      <div class="result-empty" id="resultEmpty">
+        <div class="icon">📦</div>
+        <p id="emptyText">Capture an image to identify a product.<br>Results will appear here.</p>
+      </div>
+
+      <div class="result-content" id="resultContent">
+        <img class="result-thumbnail" id="resultThumbnail" alt="Captured product">
+        <div class="result-product-name" id="resultName">—</div>
+        <div class="result-grid">
+          <div class="result-field">
+            <div class="result-field-label" id="labelCategory">Category</div>
+            <div class="result-field-value" id="resultCategory">—</div>
+          </div>
+          <div class="result-field">
+            <div class="result-field-label" id="labelConfidence">Confidence</div>
+            <div class="result-field-value" id="resultConfidence">—</div>
+            <div class="confidence-bar-wrapper">
+              <div class="confidence-bar-bg">
+                <div class="confidence-bar-fill" id="confidenceBarFill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="result-field">
+            <div class="result-field-label" id="labelColor">Color</div>
+            <div class="result-field-value" id="resultColor">—</div>
+          </div>
+          <div class="result-field">
+            <div class="result-field-label" id="labelType">Type</div>
+            <div class="result-field-value" id="resultType">—</div>
+          </div>
+          <div class="result-field">
+            <div class="result-field-label" id="labelMaterial">Material</div>
+            <div class="result-field-value" id="resultMaterial">—</div>
+          </div>
+          <div class="result-field">
+            <div class="result-field-label" id="labelCondition">Condition</div>
+            <div class="result-field-value" id="resultCondition">—</div>
+          </div>
+        </div>
+        <div class="result-description" id="resultDescription"></div>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="panel-header" style="border-top: 1px solid var(--border);">
+      <h2>📜 History</h2>
+      <span style="font-size: 12px; color: var(--text-muted);" id="historyCount">0/20</span>
+    </div>
+    <div class="panel-body">
+      <div class="history-list" id="historyList">
+        <div class="history-empty" id="historyEmpty">No identifications yet.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Hidden Canvas -->
+<canvas id="captureCanvas"></canvas>
+
+<script src="script.js"></script>
+</body>
+</html>
